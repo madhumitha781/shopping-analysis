@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Apriori Algorithm App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Market Basket Analysis - Apriori</h1>
+
+    <form id="uploadForm" enctype="multipart/form-data">
+        <label>Select CSV file of transactions:</label>
+        <input type="file" name="file" required><br>
+
+        <label>Minimum Support:</label>
+        <input type="number" name="support" step="0.01" value="0.2"><br>
+
+        <label>Minimum Confidence:</label>
+        <input type="number" name="confidence" step="0.1" value="0.6"><br>
+
+        <button type="submit">Run Apriori</button>
+    </form>
+
+    <div id="output"></div>
+
+    <script>
+        document.getElementById('uploadForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const response = await fetch('/run_apriori', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            document.getElementById('output').innerHTML = `
+                <h3>Frequent Itemsets:</h3>
+                <pre>${JSON.stringify(data.itemsets, null, 2)}</pre>
+                <h3>Association Rules:</h3>
+                <pre>${JSON.stringify(data.rules, null, 2)}</pre>
+            `;
+        };
+    </script>
+</body>
+</html>
